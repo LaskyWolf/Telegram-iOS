@@ -1153,9 +1153,8 @@ public func themeSettingsController(context: AccountContext, focusOnItemTag: The
         let chatSettings = sharedData.entries[ApplicationSpecificSharedDataKeys.chatSettings]?.get(ChatSettings.self) ?? ChatSettings.defaultSettings
         let mediaSettings = sharedData.entries[ApplicationSpecificSharedDataKeys.mediaDisplaySettings]?.get(MediaDisplaySettings.self) ?? MediaDisplaySettings.defaultSettings
         
-        // MARK: Swiftgram
-        let sgStatus = sharedData.entries[ApplicationSpecificSharedDataKeys.sgStatus]?.get(SGStatus.self) ?? SGStatus.default
-        let isPremium = sgStatus.status > 1
+        // MARK: Fork: the icon list has Telegram Premium icons, not Swiftgram Pro ones
+        let isPremium = accountPeer?.isPremium ?? false
         
         let bubbleMode = settings.chatBubbleSettings.bubbleMode
         
