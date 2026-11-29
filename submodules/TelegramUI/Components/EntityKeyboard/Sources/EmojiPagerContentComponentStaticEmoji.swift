@@ -46,43 +46,14 @@ private func loadStaticEmojiMapping() -> [(EmojiPagerContentComponent.StaticEmoj
 }
 
 private func parseEmojiSection(_ sectionContent: String) -> [String] {
-    // Remove quotes first
-    let cleanedContent = sectionContent.replacingOccurrences(of: "\"", with: "")
-    let items = cleanedContent.components(separatedBy: ",")
-    
-    var result: [String] = []
-    var i = 0
-    
-    while i < items.count {
-        let item = items[i]
-        let cleanItem = item.trimmingCharacters(in: .whitespacesAndNewlines)
-        
-        // Skip empty items
-        if cleanItem.isEmpty {
-            i += 1
-            continue
+    // MARK: Fork: skip only skin-tone variants. Skipping by line also dropped regular emoji listed after a variant group.
+    return sectionContent
+        .replacingOccurrences(of: "\"", with: "")
+        .components(separatedBy: ",")
+        .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        .filter { emoji in
+            return !emoji.isEmpty && !emoji.unicodeScalars.contains(where: { (0x1F3FB ... 0x1F3FF).contains($0.value) })
         }
-        
-        result.append(cleanItem)
-        i += 1
-        
-        // If this item started with a newline, it's the beginning of a skin-colored emoji group
-        // Skip all following items until we find the next item that starts with a newline (or reach the end)
-        if item.hasPrefix("\n") {
-            while i < items.count {
-                let nextItem = items[i]
-                if nextItem.hasPrefix("\n") {
-                    // Found the start of the next group, break to process it
-                    break
-                } else {
-                    // Skip this skin-colored variant
-                    i += 1
-                }
-            }
-        }
-    }
-    
-    return result
 }
 
 public extension EmojiPagerContentComponent {

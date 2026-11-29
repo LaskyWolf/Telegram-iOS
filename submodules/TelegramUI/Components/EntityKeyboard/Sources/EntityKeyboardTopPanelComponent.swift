@@ -1416,7 +1416,11 @@ public final class EntityKeyboardTopPanelComponent: Component {
                 self.isExpanded = isExpanded
                 self.itemSize = self.isExpanded ? CGSize(width: 54.0, height: 68.0) : CGSize(width: 28.0, height: 28.0)
                 self.staticItemSize = self.itemSize
-                self.staticExpandedItemSize = self.isExpanded ? self.staticItemSize : CGSize(width: 134.0, height: 28.0)
+                // MARK: Fork: fits every category. Matches the collapsed ItemLayout in EntityKeyboardStaticStickersPanelComponent
+                // (2pt side insets, 26pt items, 4pt spacing).
+                let staticCategoryCount = CGFloat(EmojiPagerContentComponent.StaticEmojiSegment.allCases.count)
+                let staticExpandedWidth: CGFloat = 2.0 * 2.0 + staticCategoryCount * 26.0 + (staticCategoryCount - 1.0) * 4.0
+                self.staticExpandedItemSize = self.isExpanded ? self.staticItemSize : CGSize(width: staticExpandedWidth, height: 28.0)
                 self.innerItemSize = self.isExpanded ? CGSize(width: 50.0, height: 62.0) : CGSize(width: 24.0, height: 24.0)
                 self.itemSpacing = itemSpacing
                 
@@ -2074,7 +2078,7 @@ public final class EntityKeyboardTopPanelComponent: Component {
                 let isStatic = item.id == AnyHashable("static")
                 return ItemLayout.ItemDescription(
                     isStatic: isStatic,
-                    isStaticExpanded: isStatic && self.activeContentItemId == item.id
+                    isStaticExpanded: isStatic // MARK: Fork: keep the categories visible when another tab is active
                 )
             })
             self.itemLayout = itemLayout

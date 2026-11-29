@@ -65,6 +65,7 @@ public class SGSimpleSettings {
             { let _ = self.compactChatList },
             { let _ = self.chatListLines },
             { let _ = self.compactFolderNames },
+            { let _ = self.folderIconsOnly },
             { let _ = self.disableSwipeToRecordStory },
             { let _ = self.rememberLastFolder },
             { let _ = self.quickTranslateButton },
@@ -147,6 +148,7 @@ public class SGSimpleSettings {
         case compactChatList
         case chatListLines
         case compactFolderNames
+        case folderIconsOnly
         case allChatsTitleLengthOverride
 //        case allChatsFolderPositionOverride
         case allChatsHidden
@@ -309,10 +311,11 @@ public class SGSimpleSettings {
         Keys.compactChatList.rawValue: false,
         Keys.chatListLines.rawValue: ChatListLines.defaultValue.rawValue,
         Keys.compactFolderNames.rawValue: false,
+        Keys.folderIconsOnly.rawValue: true,
         Keys.allChatsTitleLengthOverride.rawValue: AllChatsTitleLengthOverride.none.rawValue,
 //        Keys.allChatsFolderPositionOverride.rawValue: AllChatsFolderPositionOverride.none.rawValue
         Keys.allChatsHidden.rawValue: false,
-        Keys.defaultEmojisFirst.rawValue: false,
+        Keys.defaultEmojisFirst.rawValue: true,
         Keys.messageDoubleTapActionOutgoing.rawValue: MessageDoubleTapAction.default.rawValue,
         Keys.wideChannelPosts.rawValue: false,
         Keys.forceEmojiTab.rawValue: false,
@@ -525,6 +528,9 @@ public class SGSimpleSettings {
 
     @UserDefault(key: Keys.compactFolderNames.rawValue)
     public var compactFolderNames: Bool
+
+    @UserDefault(key: Keys.folderIconsOnly.rawValue)
+    public var folderIconsOnly: Bool
     
     @UserDefault(key: Keys.allChatsTitleLengthOverride.rawValue)
     public var allChatsTitleLengthOverride: String

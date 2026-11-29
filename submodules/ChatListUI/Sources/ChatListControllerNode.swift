@@ -1639,9 +1639,24 @@ final class ChatListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
                             }
                         }
                         
+                        // MARK: Fork: icon-only folder tabs
+                        var content: HorizontalTabsComponent.Tab.Content = .title(title)
+                        if SGSimpleSettings.shared.folderIconsOnly {
+                            let icon: UIImage?
+                            switch entry {
+                            case .all:
+                                icon = allChatsFolderTabIcon()
+                            case let .filter(idValue, _, _):
+                                icon = self.controller?.folderTabIcons[idValue]
+                            }
+                            if let icon {
+                                content = .custom(AnyComponent(Image(image: icon, tintColor: self.presentationData.theme.chat.inputPanel.panelControlColor, contentMode: .center)))
+                            }
+                        }
+                        
                         return HorizontalTabsComponent.Tab(
                             id: id,
-                            content: .title(title),
+                            content: content,
                             badge: badge,
                             action: { [weak self] in
                                 guard let self, let tabContainerData = self.controller?.tabContainerData else {
@@ -1714,6 +1729,7 @@ final class ChatListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
                                     self.controller?.askForFilterRemoval(id: id)
                                 }
                             },
+                            accessibilityLabel: title.text, // MARK: Fork: icons have no text for VoiceOver
                             accessibilityValue: accessibilityValue,
                             deleteAccessibilityLabel: self.presentationData.strings.Common_Delete,
                             contextAccessibilityLabel: self.presentationData.strings.Common_More

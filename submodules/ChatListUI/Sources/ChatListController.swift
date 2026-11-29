@@ -220,6 +220,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController 
     private let isReorderingTabsValue = ValuePromise<Bool>(false)
     
     private(set) var tabContainerData: ([ChatListFilterTabEntry], Bool, Int32?)?
+    private(set) var folderTabIcons: [Int32: UIImage] = [:] // MARK: Fork
     var hasTabs: Bool {
         if let tabContainerData = self.tabContainerData {
             let isEmpty = tabContainerData.0.count <= 1 || tabContainerData.1
@@ -4195,6 +4196,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController 
             
             let (_, items) = countAndFilterItems
             var filterItems: [ChatListFilterTabEntry] = []
+            var folderTabIcons: [Int32: UIImage] = [:] // MARK: Fork
             
             for (filter, unreadCount, hasUnmutedUnread) in items {
                 switch filter {
@@ -4204,7 +4206,8 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController 
                         } else {
                             filterItems.append(.all(unreadCount: 0))
                         }
-                    case let .filter(id, title, _, _):
+                    case let .filter(id, title, emoticon, data):
+                        folderTabIcons[id] = folderTabIcon(emoticon: emoticon, data: data) // MARK: Fork
                         filterItems.append(.filter(id: id, text: title, unread: ChatListFilterTabEntryUnreadCount(value: unreadCount, hasUnmuted: hasUnmutedUnread)))
                 }
             }
@@ -4254,6 +4257,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController 
                 }
             }
             let filtersLimit = isPremium == false ? limits.maxFoldersCount : nil
+            strongSelf.folderTabIcons = folderTabIcons // MARK: Fork
             strongSelf.tabContainerData = (resolvedItems, displayTabsAtBottom, filtersLimit) // MARK: Swiftgram
             var availableFilters: [ChatListContainerNodeFilter] = []
             var hasAllChats = false
