@@ -440,7 +440,8 @@ private class AdMessagesHistoryContextImpl {
         }
     }
 
-    private var isActivated: Bool = false
+    // MARK: Fork: starts as true so activate() never requests sponsored messages.
+    private var isActivated: Bool = true
     private let disposable = MetaDisposable()
     
     init(queue: Queue, account: Account, peerId: EnginePeer.Id, messageId: EngineMessage.Id?, activateManually: Bool) {
@@ -451,20 +452,8 @@ private class AdMessagesHistoryContextImpl {
 
         self.stateValue = State(interPostInterval: nil, messages: [])
 
-        if messageId == nil {
-            self.state.set(CachedState.getCached(postbox: account.postbox, peerId: peerId)
-            |> mapToSignal { cachedState -> Signal<State, NoError> in
-                if let cachedState = cachedState, cachedState.timestamp >= Int32(Date().timeIntervalSince1970) - 5 * 60 {
-                    return account.postbox.transaction { transaction -> State in
-                        return State(interPostInterval: cachedState.interPostInterval, messages: cachedState.messages.compactMap { message -> Message? in
-                            return message.toMessage(peerId: peerId, transaction: transaction)
-                        })
-                    }
-                } else {
-                    return .single(State(interPostInterval: nil, messages: []))
-                }
-            })
-        }
+        // MARK: Fork: ads are disabled. Chat history waits for a value, so emit an empty state and skip cached ads.
+        self.state.set(.single(State(interPostInterval: nil, messages: [])))
 
         if !activateManually {
             self.activate()
