@@ -30,6 +30,9 @@ private enum SGControllerSection: Int32, SGItemListSection {
     case content
     case tabs
     case folders
+    case messages
+    case notifications
+    case appearance
     case chatList
     case profiles
     case stories
@@ -92,6 +95,7 @@ private enum SGBoolSetting: String {
     case compactMessagePreview
     case compactFolderNames
     case folderIconsOnly
+    case inputToolbar
     case allChatsHidden
     case defaultEmojisFirst
     case messageDoubleTapActionOutgoingEdit
@@ -119,6 +123,7 @@ private enum SGOneFromManySetting: String {
 //    case allChatsFolderPositionOverride
     case translationBackend
     case transcriptionBackend
+    case pinnedMessageNotifications
 }
 
 private enum SGSliderSetting: String {
@@ -130,6 +135,8 @@ private enum SGSliderSetting: String {
 private enum SGDisclosureLink: String {
     case contentSettings
     case languageSettings
+    case messageFilter
+    case appBadge
 }
 
 private struct PeerNameColorScreenState: Equatable {
@@ -181,17 +188,27 @@ private func SGControllerEntries(presentationData: PresentationData, callListSet
     entries.append(.notice(id: id.count, section: .tabs, text: i18n("Settings.Tabs.WideTabBar.Notice", lang)))
     
     entries.append(.header(id: id.count, section: .folders, text: strings.Settings_ChatFolders.uppercased(), badge: nil))
+    entries.append(.toggle(id: id.count, section: .folders, settingName: .folderIconsOnly, value: SGSimpleSettings.shared.folderIconsOnly, text: i18n("Settings.Folders.IconsOnly", lang), enabled: true))
     entries.append(.toggle(id: id.count, section: .folders, settingName: .foldersAtBottom, value: experimentalUISettings.foldersTabAtBottom, text: i18n("Settings.Folders.BottomTab", lang), enabled: true))
     entries.append(.toggle(id: id.count, section: .folders, settingName: .allChatsHidden, value: SGSimpleSettings.shared.allChatsHidden, text: i18n("Settings.Folders.AllChatsHidden", lang, strings.ChatList_Tabs_AllChats), enabled: true))
     #if DEBUG
 //    entries.append(.oneFromManySelector(id: id.count, section: .folders, settingName: .allChatsFolderPositionOverride, text: i18n("Settings.Folders.AllChatsPlacement", lang), value: i18n("Settings.Folders.AllChatsPlacement.\(SGSimpleSettings.shared.allChatsFolderPositionOverride)", lang), enabled: true))
     #endif
-    entries.append(.toggle(id: id.count, section: .folders, settingName: .folderIconsOnly, value: SGSimpleSettings.shared.folderIconsOnly, text: i18n("Settings.Folders.IconsOnly", lang), enabled: true))
     entries.append(.toggle(id: id.count, section: .folders, settingName: .compactFolderNames, value: SGSimpleSettings.shared.compactFolderNames, text: i18n("Settings.Folders.CompactNames", lang), enabled: true))
     entries.append(.oneFromManySelector(id: id.count, section: .folders, settingName: .allChatsTitleLengthOverride, text: i18n("Settings.Folders.AllChatsTitle", lang), value: i18n("Settings.Folders.AllChatsTitle.\(SGSimpleSettings.shared.allChatsTitleLengthOverride)", lang), enabled: true))
     entries.append(.toggle(id: id.count, section: .folders, settingName: .rememberLastFolder, value: SGSimpleSettings.shared.rememberLastFolder, text: i18n("Settings.Folders.RememberLast", lang), enabled: true))
     entries.append(.notice(id: id.count, section: .folders, text: i18n("Settings.Folders.RememberLast.Notice", lang)))
     
+    entries.append(.disclosure(id: id.count, section: .messages, link: .messageFilter, text: i18n("MessageFilter.Title", lang)))
+    entries.append(.toggle(id: id.count, section: .messages, settingName: .inputToolbar, value: SGSimpleSettings.shared.inputToolbar, text: i18n("InputToolbar.Title", lang), enabled: true))
+
+    entries.append(.header(id: id.count, section: .notifications, text: strings.Notifications_Title.uppercased(), badge: nil))
+    entries.append(.oneFromManySelector(id: id.count, section: .notifications, settingName: .pinnedMessageNotifications, text: i18n("Notifications.PinnedMessages.Title", lang), value: i18n("Notifications.PinnedMessages.value.\(SGSimpleSettings.shared.pinnedMessageNotifications)", lang), enabled: true))
+
+    entries.append(.header(id: id.count, section: .appearance, text: strings.Appearance_Title.uppercased(), badge: nil))
+    entries.append(.disclosure(id: id.count, section: .appearance, link: .appBadge, text: i18n("AppBadge.Title", lang)))
+    entries.append(.notice(id: id.count, section: .appearance, text: i18n("AppBadge.Notice", lang)))
+
     entries.append(.header(id: id.count, section: .chatList, text: i18n("Settings.ChatList.Header", lang), badge: nil))
     entries.append(.toggle(id: id.count, section: .chatList, settingName: .compactChatList, value: SGSimpleSettings.shared.compactChatList, text: i18n("Settings.CompactChatList", lang), enabled: true))
     entries.append(.toggle(id: id.count, section: .chatList, settingName: .compactMessagePreview, value: SGSimpleSettings.shared.chatListLines != SGSimpleSettings.ChatListLines.three.rawValue, text: i18n("Settings.CompactMessagePreview", lang), enabled: true))
@@ -494,6 +511,8 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
         case .folderIconsOnly:
             SGSimpleSettings.shared.folderIconsOnly = value
             askForRestart?()
+        case .inputToolbar:
+            SGSimpleSettings.shared.inputToolbar = value
         case .compactFolderNames:
             SGSimpleSettings.shared.compactFolderNames = value
             askForRestart?()
@@ -673,6 +692,18 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
                         setAction(value.rawValue)
                     }))
                 }
+            case .pinnedMessageNotifications:
+                let setAction: (String) -> Void = { value in
+                    SGSimpleSettings.shared.pinnedMessageNotifications = value
+                    SGSimpleSettings.shared.synchronizeShared()
+                    simplePromise.set(true)
+                }
+
+                for value in SGSimpleSettings.PinnedMessageNotificationsSettings.allCases {
+                    options.append(SGOneFromManyOption(title: i18n("Notifications.PinnedMessages.value.\(value.rawValue)", presentationData.strings.baseLanguageCode), isSelected: SGSimpleSettings.shared.pinnedMessageNotifications == value.rawValue, action: {
+                        setAction(value.rawValue)
+                    }))
+                }
             case .nyStyle:
                 let setAction: (String) -> Void = { value in
                     SGSimpleSettings.shared.nyStyle = value
@@ -694,6 +725,10 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
         switch (link) {
             case .languageSettings:
                 pushControllerImpl?(context.sharedContext.makeLocalizationListController(context: context))
+            case .messageFilter:
+                pushControllerImpl?(sgMessageFilterController(context: context))
+            case .appBadge:
+                pushControllerImpl?(sgAppBadgeSettingsController(context: context))
             case .contentSettings:
                 let _ = (getSGSettingsURL(context: context) |> deliverOnMainQueue).start(next: { [weak context] url in
                     guard let strongContext = context else {

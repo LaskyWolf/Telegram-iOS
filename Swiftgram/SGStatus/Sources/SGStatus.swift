@@ -6,7 +6,7 @@ public struct SGStatus: Equatable, Codable {
     public var status: Int64
     
     public static var `default`: SGStatus {
-        return SGStatus(status: 1)
+        return SGStatus(status: 2)
     }
     
     public init(status: Int64) {
@@ -16,7 +16,8 @@ public struct SGStatus: Equatable, Codable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: StringCodingKey.self)
 
-        self.status = try container.decodeIfPresent(Int64.self, forKey: "status") ?? 1
+        // Pro features are always available in this build, including when a lower status was saved.
+        self.status = try max(SGStatus.default.status, container.decodeIfPresent(Int64.self, forKey: "status") ?? SGStatus.default.status)
     }
     
     public func encode(to encoder: Encoder) throws {

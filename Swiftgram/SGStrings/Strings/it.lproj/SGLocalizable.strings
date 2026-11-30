@@ -17,6 +17,7 @@
 "Settings.Folders.RememberLast" = "Apri l'ultima cartella";
 "Settings.Folders.RememberLast.Notice" = "Swiftgram aprirà l'ultima cartella utilizzata dopo il riavvio o il cambio account";
 
+"Settings.Folders.IconsOnly" = "Mostra icone al posto dei nomi";
 "Settings.Folders.CompactNames" = "Spaziatura minore";
 "Settings.Folders.AllChatsTitle" = "Titolo \"Tutte le chat\"";
 "Settings.Folders.AllChatsTitle.short" = "Breve";
