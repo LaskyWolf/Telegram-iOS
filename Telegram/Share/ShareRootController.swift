@@ -2,6 +2,7 @@ import UIKit
 import PasscodeCore
 import TelegramUI
 import BuildConfig
+import SGAppGroupIdentifier
 import ShareExtensionContext
 import SwiftSignalKit
 import TelegramCore
@@ -40,6 +41,7 @@ class ShareRootController: UIViewController {
             let maybeAppGroupUrl = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupName)
             
             guard let appGroupUrl = maybeAppGroupUrl else {
+                self.showMissingAppGroup() // MARK: Swiftgram
                 return
             }
             
@@ -82,6 +84,50 @@ class ShareRootController: UIViewController {
         self.impl?.loadView()
     }
     
+    // MARK: Swiftgram
+    private func showMissingAppGroup() {
+        self.view.backgroundColor = .systemBackground
+
+        let text = NSMutableAttributedString(string: "Swiftgram can't share from here\n\n", attributes: [
+            .font: UIFont.preferredFont(forTextStyle: .headline),
+            .foregroundColor: UIColor.label
+        ])
+        text.append(NSAttributedString(string: "The share menu can't open the storage it shares with the app. Open Swiftgram and attach the item in a chat instead.\n\n\(sgAppGroupReport())", attributes: [
+            .font: UIFont.preferredFont(forTextStyle: .body),
+            .foregroundColor: UIColor.label
+        ]))
+
+        let textView = UITextView()
+        textView.isEditable = false
+        textView.backgroundColor = .clear
+        textView.adjustsFontForContentSizeCategory = true
+        textView.attributedText = text
+        textView.translatesAutoresizingMaskIntoConstraints = false
+        self.view.addSubview(textView)
+
+        let closeButton = UIButton(type: .close)
+        closeButton.addTarget(self, action: #selector(self.closePressed), for: .touchUpInside)
+        closeButton.translatesAutoresizingMaskIntoConstraints = false
+        self.view.addSubview(closeButton)
+
+        let guide = self.view.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            closeButton.topAnchor.constraint(equalTo: guide.topAnchor, constant: 8.0),
+            closeButton.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -8.0),
+            closeButton.widthAnchor.constraint(equalToConstant: 44.0),
+            closeButton.heightAnchor.constraint(equalToConstant: 44.0),
+            textView.topAnchor.constraint(equalTo: closeButton.bottomAnchor, constant: 8.0),
+            textView.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: 16.0),
+            textView.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -16.0),
+            textView.bottomAnchor.constraint(equalTo: guide.bottomAnchor)
+        ])
+    }
+
+    @objc private func closePressed() {
+        self.extensionContext?.completeRequest(returningItems: nil, completionHandler: nil)
+    }
+    //
+
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         self.impl?.viewWillAppear()

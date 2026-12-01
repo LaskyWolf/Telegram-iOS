@@ -1,4 +1,5 @@
 // MARK: Swiftgram
+import SGAppGroupIdentifier
 import SGLogging
 import SGSimpleSettings
 import SGStrings
@@ -137,6 +138,7 @@ private enum SGDisclosureLink: String {
     case languageSettings
     case messageFilter
     case appBadge
+    case storageCheck
 }
 
 private struct PeerNameColorScreenState: Equatable {
@@ -354,6 +356,8 @@ private func SGControllerEntries(presentationData: PresentationData, callListSet
     entries.append(.notice(id: id.count, section: .other, text: i18n("Settings.HidePhoneInSettingsUI.Notice", lang)))
     entries.append(.toggle(id: id.count, section: .other, settingName: .hideAccountInNotifications, value: SGSimpleSettings.shared.hideAccountInNotifications, text: i18n("Settings.HideAccountInNotifications", lang), enabled: true))
     
+    entries.append(.disclosure(id: id.count, section: .other, link: .storageCheck, text: i18n("Settings.StorageCheck", lang)))
+
     return filterSGItemListUIEntrires(entries: entries, by: state.searchQuery)
 }
 
@@ -729,6 +733,9 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
                 pushControllerImpl?(sgMessageFilterController(context: context))
             case .appBadge:
                 pushControllerImpl?(sgAppBadgeSettingsController(context: context))
+            case .storageCheck:
+                let presentationData = context.sharedContext.currentPresentationData.with { $0 }
+                presentControllerImpl?(textAlertController(context: context, title: i18n("Settings.StorageCheck", presentationData.strings.baseLanguageCode), text: sgAppGroupReport(), actions: [TextAlertAction(type: .defaultAction, title: presentationData.strings.Common_OK, action: {})]), nil)
             case .contentSettings:
                 let _ = (getSGSettingsURL(context: context) |> deliverOnMainQueue).start(next: { [weak context] url in
                     guard let strongContext = context else {

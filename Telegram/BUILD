@@ -1116,6 +1116,7 @@ swift_library(
     deps = [
         "//submodules/TelegramUI",
         "//submodules/PasscodeCore",
+        "//Swiftgram/SGAppGroupIdentifier:SGAppGroupIdentifier",
         "//submodules/TelegramUI/Components/ShareExtensionContext"
     ],
 )

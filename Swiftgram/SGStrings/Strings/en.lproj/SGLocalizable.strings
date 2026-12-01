@@ -23,6 +23,7 @@
 "Settings.Folders.RememberLast.Notice" = "Swiftgram will open the last used folder when you restart the app or switch accounts.";
 
 "Settings.Folders.IconsOnly" = "Show Icons Instead of Names";
+"Settings.StorageCheck" = "Check Shared Storage";
 "Settings.Folders.CompactNames" = "Smaller spacing";
 "Settings.Folders.AllChatsTitle" = "\"All Chats\" title";
 "Settings.Folders.AllChatsTitle.short" = "Short";
