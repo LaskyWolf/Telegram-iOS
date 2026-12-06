@@ -325,13 +325,10 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
             return existingSession
         }
         
-        let baseAppBundleId = Bundle.main.bundleIdentifier!
-        let appGroupName = "group.\(baseAppBundleId)"
-
         let configuration = URLSessionConfiguration.background(withIdentifier: identifier)
         // MARK: Swiftgram
-        if FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupName) != nil {
-            configuration.sharedContainerIdentifier = appGroupName
+        if FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: sgContainerAppGroupIdentifier) != nil {
+            configuration.sharedContainerIdentifier = sgContainerAppGroupIdentifier
         }
         //
         configuration.isDiscretionary = false
@@ -605,7 +602,7 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
         })
         NSLog("[SG.Launch] Resolving app-group container") // MARK: Swiftgram
         // MARK: Swiftgram
-        let hasAppGroup = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupName) != nil
+        let hasAppGroup = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: sgContainerAppGroupIdentifier) != nil
         NSLog("[SG.Launch] App-group container resolved: \(hasAppGroup)")
         let maybeAppGroupUrl = sgAppContainerURL()
         //

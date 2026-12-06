@@ -38,7 +38,7 @@ class ShareRootController: UIViewController {
             
             let appGroupName = "group.\(baseAppBundleId)"
             try! PasscodeEnvironment.shared.configure(PasscodeConfiguration(appGroupIdentifier: appGroupName, processRole: .appExtension))
-            let maybeAppGroupUrl = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupName)
+            let maybeAppGroupUrl = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: sgContainerAppGroupIdentifier) // MARK: Swiftgram
             
             guard let appGroupUrl = maybeAppGroupUrl else {
                 self.showMissingAppGroup() // MARK: Swiftgram
