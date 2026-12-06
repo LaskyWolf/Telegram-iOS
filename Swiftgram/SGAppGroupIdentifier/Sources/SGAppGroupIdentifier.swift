@@ -80,7 +80,17 @@ public func sgAppGroupReport() -> String {
         guard let url = fileManager.containerURL(forSecurityApplicationGroupIdentifier: group) else {
             return "not available"
         }
-        return fileManager.isWritableFile(atPath: url.path) ? "opens" : "found, not writable"
+        // Write, read back and delete a tiny file: the only reliable test inside the sandbox.
+        let testURL = url.appendingPathComponent(".sg-write-test-\(UUID().uuidString)")
+        let probe = Data("ok".utf8)
+        do {
+            try probe.write(to: testURL)
+            defer { try? fileManager.removeItem(at: testURL) }
+            return (try? Data(contentsOf: testURL)) == probe ? "write test OK" : "write test: read back failed"
+        } catch {
+            let nsError = error as NSError
+            return "write test failed (\(nsError.domain) \(nsError.code))"
+        }
     }
 
     func profileLine(_ title: String, _ bundleURL: URL) -> String {
