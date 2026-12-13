@@ -188,7 +188,7 @@ public final class ChatEntityKeyboardInputNode: ChatInputNode {
             animationRenderer: animationRenderer,
             isStandalone: false,
             subject: .emoji,
-            hasTrending: hasTrending,
+            hasTrending: false, // MARK: Swiftgram: no Trending Emoji section at the top
             topReactionItems: [],
             areUnicodeEmojiEnabled: true,
             areCustomEmojiEnabled: areCustomEmojiEnabled,
