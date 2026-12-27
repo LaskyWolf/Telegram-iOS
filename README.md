@@ -1,3 +1,34 @@
+# Swiftgram: LaskyWolf's fork
+
+> [!WARNING]
+> This is a personal, unofficial fork of [Swiftgram](https://github.com/Swiftgram/Telegram-iOS), provided as is, without any warranty. It is not made or endorsed by Telegram or Swiftgram. The links in Swiftgram's README below lead to Swiftgram's own app, not to this fork.
+
+## What this fork changes
+
+- Sponsored messages are off in chats and videos.
+- Swiftgram's server, bot and update checks are removed.
+- The app starts without an App Group, using private storage, so it can be sideloaded.
+- Folder tabs can show only their icon.
+- The Trending Emoji section is hidden in the chat's emoji keyboard.
+- GitHub Actions builds an encrypted IPA on request and never creates a release.
+
+## My projects
+
+| Project | What it is |
+| --- | --- |
+| [WoofMusic](https://github.com/LaskyWolf/WoofMusic) | YouTube Music client for iPhone |
+| [WoofMusic Desktop](https://github.com/LaskyWolf/WoofMusicDesktop) | YouTube Music client for Linux and Windows, the companion of WoofMusic |
+| [WoofPlay](https://github.com/LaskyWolf/WoofPlay) | Video player for iPhone: YouTube, Twitch, your own files and torrents |
+| [WoofPhoto](https://github.com/LaskyWolf/WoofPhoto) | iPhone client for your Immich photo server |
+| [Flarestore](https://github.com/LaskyWolf/flarestore) | SideStore and AltStore source that installs and updates the Woof apps |
+| [HowlStore](https://github.com/LaskyWolf/howlstore) | Software store and system updater for Arch Linux, CachyOS, Fedora and Debian |
+| [HowlPeek](https://github.com/LaskyWolf/howlpeek) | Quick file previews for KDE Plasma: select a file in Dolphin and press Space |
+| [Yiff 'Em All](https://github.com/LaskyWolf/yiff-em-all) | Finds the pictures you saved on Telegram, Twitter and Bluesky on e621 and favorites them |
+| [KDE Connect fork](https://github.com/LaskyWolf/kdeconnect-ios) | KDE Connect for iPhone, with media control, PC volume and screen lock |
+| **Swiftgram fork** (this one) | Unofficial Telegram client for iPhone, without ads and without Swiftgram's own server |
+
+---
+
 # Swiftgram
 
 Supercharged Telegram fork for iOS
